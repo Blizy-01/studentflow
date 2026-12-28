@@ -6,9 +6,16 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.rate_limit import auth_rate_limiter
 from app.db.base import Base
 from app.db.session import create_engine_from_url, get_db
 from app.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limiter() -> None:
+    """Ensure each test starts with a clean rate-limiter state."""
+    auth_rate_limiter.reset()
 
 
 @pytest.fixture

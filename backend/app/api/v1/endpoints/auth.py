@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, status
 
 from app.api.deps import get_auth_service, get_current_user
+from app.core.rate_limit import enforce_auth_rate_limit
 from app.models.user import User
 from app.schemas.user import (
     RefreshTokenRequest,
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Register a new student account",
+    dependencies=[Depends(enforce_auth_rate_limit("auth_register"))],
 )
 async def register(
     payload: UserRegisterRequest,
@@ -35,6 +37,7 @@ async def register(
     "/login",
     response_model=TokenPairResponse,
     summary="Authenticate and obtain access & refresh tokens",
+    dependencies=[Depends(enforce_auth_rate_limit("auth_login"))],
 )
 async def login(
     payload: UserLoginRequest,
@@ -48,6 +51,7 @@ async def login(
     "/refresh",
     response_model=TokenPairResponse,
     summary="Rotate refresh token and issue a new token pair",
+    dependencies=[Depends(enforce_auth_rate_limit("auth_refresh"))],
 )
 async def refresh_tokens(
     payload: RefreshTokenRequest,

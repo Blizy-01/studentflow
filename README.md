@@ -47,7 +47,7 @@ StudentFlow uses a layered backend architecture (`Endpoints -> Schemas -> Servic
 
 ## Project Status
 
-> **Version 0.1.0** — Core REST API (`/api/v1/`), Alembic migrations, React/TypeScript dashboard, automated test suites, Docker setup, and GitHub Actions CI are implemented.
+> **Version 0.1.0** — Core REST API (`/api/v1/`), Alembic migrations, React/TypeScript dashboard, automated test suites (`pytest`, `vitest`), Docker Compose configuration, and GitHub Actions CI are implemented.
 
 ---
 
@@ -73,7 +73,7 @@ Update `JWT_SECRET_KEY` and `DATABASE_URL` in `.env` as needed. Never commit `.e
 ```bash
 cd backend
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 source .venv/bin/activate
 pip install -e ".[dev]"
 alembic upgrade head
@@ -98,6 +98,8 @@ npm run dev
 - **Production Build:** `npm run build`
 
 ### 4. Docker Compose Setup
+
+> **Note:** `docker-compose.yml` is configured for PostgreSQL 16 + FastAPI + Nginx/React and is validated in GitHub Actions CI (`ubuntu-latest`). Ensure Docker Engine and Docker Compose v2 are installed locally before running:
 
 ```bash
 docker compose up --build

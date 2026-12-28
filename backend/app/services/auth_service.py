@@ -45,10 +45,12 @@ class AuthService:
 
     async def login(self, payload: UserLoginRequest) -> TokenPairResponse:
         user = await self.user_repo.get_by_email(payload.email)
-        if user is None or not verify_password(payload.password, user.hashed_password):
+        if (
+            user is None
+            or not user.is_active
+            or not verify_password(payload.password, user.hashed_password)
+        ):
             raise UnauthorizedError("Invalid email or password.")
-        if not user.is_active:
-            raise UnauthorizedError("Account is inactive.")
 
         return await self._issue_token_pair(user)
 
@@ -58,7 +60,12 @@ class AuthService:
         stored = await self.user_repo.get_refresh_token_by_hash(token_hash)
 
         now = datetime.now(UTC)
-        if stored is None or stored.revoked_at is not None:
+        if stored is None:
+            raise UnauthorizedError("Refresh token has been revoked or does not exist.")
+        if stored.revoked_at is not None:
+            # Reuse of an already-revoked refresh token indicates potential replay/theft:
+            # revoke all active refresh tokens for this user.
+            await self.user_repo.revoke_all_user_refresh_tokens(stored.user_id, now)
             raise UnauthorizedError("Refresh token has been revoked or does not exist.")
 
         expires_at = stored.expires_at

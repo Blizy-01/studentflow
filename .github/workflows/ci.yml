@@ -44,3 +44,26 @@ jobs:
         run: npm test
       - name: Build production bundle
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose config
+        env:
+          JWT_SECRET_KEY: ci-placeholder-secret-key-at-least-32-chars-long
+        run: docker compose config --quiet
+      - name: Build and smoke-test Docker Compose stack
+        env:
+          JWT_SECRET_KEY: ci-ephemeral-secret-key-for-smoke-test-only-32c
+        run: |
+          docker compose up -d --build --wait --wait-timeout 120
+          curl -fsS http://localhost:8000/api/v1/health
+          curl -fsS http://localhost:3000 > /dev/null
+          docker compose down -v
+      - name: Dump logs on failure
+        if: failure()
+        run: |
+          docker compose logs
+          docker compose down -v

@@ -8,6 +8,7 @@ import { habitsApi } from "../api/endpoints";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
 import { useToast } from "../components/ToastContext";
+import { useAuth } from "../features/auth/AuthContext";
 import type { Habit, HabitFrequency } from "../types/api";
 
 const habitSchema = z.object({
@@ -19,15 +20,21 @@ const habitSchema = z.object({
 
 type HabitFormValues = z.infer<typeof habitSchema>;
 
-function localTodayIso(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+function todayIsoInTimezone(timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
 }
 
 export function HabitsPage() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [deleting, setDeleting] = useState<Habit | null>(null);
@@ -67,7 +74,7 @@ export function HabitsPage() {
   const toggleTodayMutation = useMutation({
     mutationFn: async (habit: Habit) => {
       if (habit.metrics.completed_today) {
-        await habitsApi.uncomplete(habit.id, localTodayIso());
+        await habitsApi.uncomplete(habit.id, todayIsoInTimezone(user?.timezone ?? "UTC"));
       } else {
         await habitsApi.complete(habit.id);
       }

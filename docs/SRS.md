@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS) — StudentFlow
 
 **Version:** 1.0.0  
-**Status:** Draft (Phase 1 — Foundation)  
+**Status:** Active (v0.1.0 Release)  
 **Repository:** `Blizy-01/studentflow`  
 **License:** MIT  
 
@@ -92,9 +92,24 @@ StudentFlow is a production-minded, API-first productivity platform consisting o
 
 | Category | Requirement |
 |---|---|
-| **Security** | Cross-user data access MUST be prevented at both service and repository layers (strict `owner_id == current_user.id` scoping). No hardcoded secrets. Rate-limiting/lockout readiness on auth endpoints. |
+| **Security** | Cross-user data access MUST be prevented at both service and repository layers (strict `owner_id == current_user.id` scoping). No hardcoded secrets. Rate-limiting/lockout on auth endpoints is recommended at the reverse-proxy/API-gateway layer (not enforced in-process in v0.1.0). |
 | **Data Integrity** | Normalized relational schema with UUID primary keys, foreign keys, `ON DELETE CASCADE` where appropriate, `CHECK` and `UNIQUE` constraints, and Alembic migrations. |
 | **API Usability** | Auto-generated OpenAPI 3.1 schema with Swagger UI (`/docs`), ReDoc (`/redoc`), request/response examples, and standardized error envelopes. |
 | **Observability** | `GET /api/v1/health` endpoint verifying application and database connectivity. |
 | **Accessibility & UX** | Responsive sidebar navigation, mobile-friendly views, keyboard navigation, accessible color contrast (blue-led palette on light backgrounds), and explicit loading/empty/error/confirmation states. |
 | **Testability** | Automated backend suite (Pytest + HTTPX) and frontend suite covering unit, integration, validation, and edge cases. |
+
+---
+
+## 5. v0.1.0 Implementation Scope: Backend API vs. Dashboard UI
+
+The **REST API (`/api/v1/`)** is the primary product and implements all core requirements above. The **demonstration dashboard (`frontend/`)** consumes the live API and intentionally exposes a streamlined UI in v0.1.0:
+
+| Domain | Backend API (`/api/v1/`) v0.1.0 | Demonstration Dashboard UI v0.1.0 |
+|---|---|---|
+| **Auth & Profile** | Register, login, refresh rotation, logout revocation, `GET/PATCH /users/me`, password change | Login, register (with IANA timezone), sign out, profile & password settings |
+| **Tasks** | Full CRUD, `status`, `priority`, `category`, `due_date`, `search`, `due_before`/`due_after`, sorting, pagination | Create, edit, delete, toggle completion, filter by `status`/`priority`, search, sort (`category`/`due_date` filters API-only) |
+| **Study Sessions** | Full CRUD, `started_at`, `ended_at`, `duration_minutes` validation, subject/date filters, daily/weekly summaries | Log session (`duration_minutes`), filter by subject, daily bar chart, history list, delete (`ended_at`/edit UI API-only) |
+| **Habits** | Full CRUD, `daily`/`weekly`/`custom_days` (`target_days`), completions, streaks, consistency % | Create (`daily`/`weekly`), toggle today's completion (timezone-aware), streak/consistency cards, delete (`custom_days`/edit UI API-only) |
+| **Goals & Milestones** | Goal CRUD + `status` + `target_date`, milestone CRUD/toggle, milestone-based progress % | Create goal, add/toggle/delete milestones, view progress bars, delete goal (goal `status` selector API-only) |
+| **Analytics** | Daily, weekly, monthly summaries + configurable daily trend time-series | Overview KPIs + 7-day chart; Analytics page (daily/weekly/monthly cards + 7/14/30-day trend chart) |
