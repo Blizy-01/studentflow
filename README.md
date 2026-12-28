@@ -47,20 +47,19 @@ StudentFlow uses a layered backend architecture (`Endpoints -> Schemas -> Servic
 
 ## Project Status
 
-> **Current Phase:** Phase 1 — Foundation & Specification complete.  
-> Backend API implementation (Phase 2), Database Migrations (Phase 3), and Frontend Dashboard (Phase 4) are next on the roadmap.
+> **Version 0.1.0** — Core REST API (`/api/v1/`), Alembic migrations, React/TypeScript dashboard, automated test suites, Docker setup, and GitHub Actions CI are implemented.
 
 ---
 
-## Local Setup (Foundation)
+## Local Setup
 
 ### Prerequisites
-- **Python 3.12+**
+- **Python 3.12+** (tested with Python 3.13.9)
 - **Node.js 20+** and **npm**
 - **Git**
-- **Docker & Docker Compose** (optional, for containerized PostgreSQL and full-stack deployment)
+- **Docker & Docker Compose** (optional, for containerized PostgreSQL + full-stack deployment)
 
-### Environment Configuration
+### 1. Environment Configuration
 Copy the example environment file before running services:
 
 ```bash
@@ -69,20 +68,62 @@ cp .env.example .env
 
 Update `JWT_SECRET_KEY` and `DATABASE_URL` in `.env` as needed. Never commit `.env` files to version control.
 
+### 2. Backend Setup (FastAPI + SQLite/PostgreSQL)
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+source .venv/bin/activate
+pip install -e ".[dev]"
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+- **Swagger UI:** `http://localhost:8000/docs`
+- **ReDoc:** `http://localhost:8000/redoc`
+- **API Guide:** [docs/API.md](docs/API.md)
+- **Run Backend Tests:** `pytest -v`
+
+### 3. Frontend Setup (React + Vite + Tailwind)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- **Dashboard:** `http://localhost:5173`
+- **Run Frontend Tests:** `npm test`
+- **Production Build:** `npm run build`
+
+### 4. Docker Compose Setup
+
+```bash
+docker compose up --build
+```
+
+- **Frontend:** `http://localhost:3000`
+- **Backend API:** `http://localhost:8000/api/v1/health`
+
 ### Publishing to GitHub
-If the remote repository (`https://github.com/Blizy-01/studentflow.git`) is empty and you are ready to push the initial foundation commit:
+If the remote repository (`https://github.com/Blizy-01/studentflow.git`) is empty and you are ready to push:
 
 ```bash
 git add .
-git commit -m "chore: initialize studentflow monorepo foundation and docs"
+git commit -m "feat: initial studentflow platform release v0.1.0"
 git push -u origin main
 ```
 
 ---
 
-## Contributing
+## Contributing & Security
 
-Contributions are welcome! Please review [Development Conventions](docs/CONVENTIONS.md) before opening a pull request. Full contribution guidelines (`CONTRIBUTING.md`), issue templates, and CI workflows will be finalized as part of the open-source readiness phase.
+- [Contributing Guide](CONTRIBUTING.md)
+- [Development Conventions](docs/CONVENTIONS.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
 
 ---
 
